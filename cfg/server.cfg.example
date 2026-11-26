@@ -1,0 +1,131 @@
+// Made easy to work with both "Vanilla" and Competitive Servers
+// Requires little to no knowledge, everything is explained.
+// 由 YunaMoeGame 提供中文说明
+
+// [General]
+// [常规配置]
+// -----------------------------------------------------------------------
+// 当前暂未配置中文服务器名称插件/配置文件位于：None
+hostname "[Yuna] DK#1"      // 服务器名称（此处只支持英文,如需中文需要额外的插件）
+
+rcon_password ""            // Rcon 密码，主要用于远程访问。
+sv_steamgroup ""            // 绑定的Steam组（最好不要泄露这个信息，否则可能会被绑定RPG服）
+sv_search_key ""            // 匹配暗号，用于将 Steam 大厅精确匹配到指定独立服务器
+
+// "0"：公开游戏，任何玩家都可以加入，不受 Steam 组限制
+// "1"：服务器无人时仅限 Steam 组成员加入；当有组成员进入后，其非组成员好友也可以加入
+// "2"：严格限制，始终只有 Steam 组成员才能加入，即使组成员的好友若不在组内也无法进入
+sv_steamgroup_exclusive "0"			// 是否私密服务器
+										 
+motdfile "yunamotd.txt"   // 这样可以确保 Valve 不会在每次更新时覆盖每日消息 (MoTD)[请编辑此文件，而不是 motd.txt，它位于同一文件夹 (/left4dead2) 中]
+hostfile "yunahost.txt"   // 这样可以确保 Valve 不会在每次更新时覆盖每日消息 (MoTD)[请编辑此文件，而不是 host.txt，它位于同一文件夹 (/left4dead2) 中]
+
+// 在 Matchmode 加载时应加载哪些 .cfg 文件（仅限插件，不含其他内容）——请用";"分隔
+// sharedplugins.cfg 是自定义插件配置文件
+sm_cvar confogl_match_execcfg_plugins "generalfixes.cfg;confogl_plugins.cfg;sharedplugins.cfg"
+
+// [Other Neat Stuff]
+// [其它趣味内容]
+// -----------------------------------------------------------------------
+// "0"：允许玩家随时通过connect命令、服务器列表、好友邀请直接连接服务器
+// "1"：仅允许玩家通过匹配大厅加入服务器，禁止直接连接
+sv_allow_lobby_connect_only "0"     // 若设置为 1，玩家仅可通过匹配大厅加入此服务器，无法直接连接
+
+// [File Consistency]
+// [文件一致性检查]
+// -----------------------------------------------------------------------
+// "0"：关闭纯净模式，允许客户端使用本地自定义模组/资源
+// "1"：自定义纯净模式，依据白名单规则（left4dead2/pure_server_whitelist.txt）决定哪些资源允许从本地加载或需校验
+// "2"：严格纯净模式，强制所有客户端使用原版游戏资源（不读取白名单文件），常用于竞技或严格防作弊服务器
+sv_pure "2"                 // 服务器将强制要求所有客户端文件均来自 Steam，且其他附加文件必须与服务器端保持一致
+
+// "0"：关闭文件一致性检查，允许客户端使用与服务器不同的自定义模型或 Mod 进入服务器
+// "1"：开启基础一致性检查，允许体量较小的自定义模型/皮肤，但限制超大型或冲突文件
+// "2"：严格检查，客户端文件与服务器不一致时会被踢出或拒绝连接
+sv_consistency "1"          // 服务器是否针对关键文件强制执行文件一致性，校验顺序位于 sv_pure 之后
+
+// "0"：关闭自动踢出。玩家文件不匹配时不会被直接踢出（通常仅做提示或受限于文件一致性检查）
+// "1"：开启自动踢出。当客户端使用的模型、贴图、音效或 VPK 插件与服务器 sv_pure 要求不一致时，服务器会直接踢出该玩家
+sv_pure_kick_clients "1"    // 如果设置为 1，服务器将踢出文件不匹配的客户端
+
+// [Logging]
+// [日志记录]
+// ----------------------------------------------------------------------- 
+log on                  // 是否启用服务器日志记录（"on"：开启 | "off"：关闭）
+sv_logecho 0            // 是否将服务器日志内容同步输出到服务器控制台中（0：关闭 | 1：开启{默认值}）
+sv_logfile 1            // 是否将服务器信息记录到日志文件中（0：关闭 | 1：开启{默认值}）
+sv_log_onefile 0        // 是否将服务器信息记录到单个文件中（0：关闭{默认值} | 1：开启）
+sv_logbans 1            // 是否在服务器日志中记录服务器封禁操作（0：关闭{默认值} | 1：开启）
+sv_logflush 0           // 是否在每次写入时都将日志文件刷入磁盘[速度较慢]（0：关闭{默认值} | 1：开启）
+sv_logsdir logs         // 游戏目录中用于存储服务器日志的文件夹，位于 left4dead2 目录下（默认值：logs）
+
+// [Addon Disabler]
+// [插件禁用器]
+// -----------------------------------------------------------------------   
+// This Setting will disable/enable the Serverside Addon Disabler.
+// -1 = use addonconfig.cfg
+// 0 = Disable addons.
+// 1 = Enable Addons
+///////////////////////////////////////////////////////////////////////
+// 此设置用于禁用/启用 "服务器端插件禁用器"。
+// -1 = 遵循服务器内 addonconfig.cfg 文件的规则
+// 0 = 禁用插件，强制屏蔽所有客户端附加组件
+// 1 = 启用插件，允许玩家自由加载本地的创意工坊 Mod
+///////////////////////////////////////////////////////////////////////
+sm_cvar l4d2_addons_eclipse 0       // 强制禁用所有玩家的本地客户端 Mod（插件/附加组件）
+
+// 不同 Tickrate 下开关门速度修复
+// 30 Tick 建议：1.0
+// 60 Tick 建议：1.15 ~ 1.2
+// 100+ Tick 建议：1.3（1.3是引擎安全上限值，严禁超过此值，否则极易导致安全门卡死无法打开）
+sm_cvar tick_door_speed 1.3         // 修复不同 Tickrate 下的开关门速度问题
+
+// 玩家槽位（可以防止在更换地图时 `sv_maxplayers` 被反复重置）
+// 4 核 (Epyc74F3) 10GRAM 20Mbps 带宽下 15 人同时 128T 在线会出现卡顿
+sm_cvar mv_maxplayers 13
+
+// 禁用 wait 指令
+// 限制玩家通过控制台脚本或按键绑定利用 wait 循环实现连跳、自动压枪、连发或刷分等自动化操作
+sm_cvar sv_allow_wait_command 0     // 0： 禁用 wait 指令，1：允许 wait 指令
+
+// [Networking, Rates]
+// [网络/数据传输速率]
+// -----------------------------------------------------------------------
+// 在服务器启动命令中加入 -tickrate 128，让服务器每秒模拟 128 次
+// 本插件包的启动脚本示例还为 128 tick 指定了 -frametime 0.037 -frametime_override 0.037 参数
+// 下方把玩家发送操作和接收服务器更新的速率上下限都设为 128 Tick
+// 下方的 128000 是网络传输速率设置，单位为字节/秒
+sm_cvar sv_maxunlag 0.35                    // 延迟补偿允许回溯的最大时间（秒），默认 0.35
+sm_cvar sv_minupdaterate 128                // 客户端每秒接收服务器更新次数的下限，建议等于 Tick
+sm_cvar sv_maxupdaterate 128                // 客户端每秒接收服务器更新次数的上限，建议等于 Tick
+sm_cvar sv_mincmdrate 128                   // 客户端每秒发送命令次数的下限，建议等于 Tick
+sm_cvar sv_maxcmdrate 128                   // 客户端每秒发送命令次数的上限，建议等于 Tick
+sm_cvar sv_client_min_interp_ratio 0        // 客户端插值比率下限（cl_interp_ratio）
+sm_cvar sv_client_max_interp_ratio 0        // 客户端插值比率上限（cl_interp_ratio）
+sm_cvar sv_minrate 128000                   // 客户端网络传输速率下限，建议等于 Tick * 1000（字节/秒）
+sm_cvar sv_maxrate 128000                   // 客户端网络传输速率上限，建议等于 Tick * 1000（字节/秒）
+sm_cvar net_splitpacket_maxrate 128000      // 分包发送速率上限（字节/秒），与 sv_maxrate 保持一致
+sm_cvar net_maxcleartime 0.0001             // 网络通道按速率限制等待发送的时间上限（秒）
+// 在 100 Tick 环境下，20ms相当于 2 个 Tick，即约 40ms 的窗口期，允许约 20ms 的偏差
+// 此处 128 tick 时 20 ms 相当于约 2.56 tick
+sm_cvar sv_clockcorrection_msecs 20         // 客户端命令时钟校正容差，若指令时间戳超出允许范围，则将其校正回正常区间
+
+// 微调
+sm_cvar sv_unlag_fixstuck 1                   // 防止在执行"消除延迟"（unlag）操作时导致玩家卡住
+sm_cvar sv_forcepreload 1                     // 开启预加载（以少量内存占用为代价，但通常是有益的）
+sm_cvar fps_max 0                             // 不限制服务器 CPU 可用的最大帧数（FPS）
+
+// 针对 100 Tick 和高性能 CPU 的理想设置
+// 在高负载下，这些设置会牺牲 NextBot（AI）的平滑度（可通过将 cl_interp 设置为 0.010~0.020 来缓解），但能确保命中判定（hitreg）等更关键的部分不受影响
+// 若想针对您的具体硬件环境进行精细调优，建议在 Tank + 尸潮 等高负载场景下监控服务器的 FPS。
+// 此处的 NextBot 指的是普通感染者和Witch。
+sm_cvar nb_update_frequency  0.01              // 数值越低，NextBot 的更新（路径规划与状态）频率越高；此操作非常消耗 CPU 资源（默认值：0.100）
+sm_cvar nb_update_maxslide   1                 // NextBot 在预定更新时间之后，最多可被推迟的 Tick（时钟周期）数；超过此限制将强制进行更新（默认值：2）
+sm_cvar nb_update_framelimit 5                 // 每帧分配给 NextBot 的 CPU 资源预算（默认值：15）
+
+// 服务器状态查询限流
+sm_cvar sv_max_queries_sec_global 20    // 每秒允许的查询总数（包括来自所有客户端的查询）
+sm_cvar sv_max_queries_sec 10           // 每秒允许的查询总数（每个客户端）
+sm_cvar sv_max_queries_window 10        // 查询窗口期（秒），在此时间内若超过 sv_max_queries_sec 的限制，则会触发限制措施
+
+// YunaMoeGame自定义配置

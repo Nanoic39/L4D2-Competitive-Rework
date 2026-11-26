@@ -24,3 +24,6 @@ $RECYCLE.BIN/
 
 # Visual Studio Code files
 /.vscode
+
+# 隐藏实际配置文件（已提供样例文件 server.cfg.example）
+cfg/server.cfg
