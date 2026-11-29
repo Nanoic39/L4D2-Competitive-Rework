@@ -1,128 +1,155 @@
-# < 0 > | **Dedicated Server Fresh Start Guide**
+# < 0 > | **专用服务器从零搭建指南**
 
-<== IMPORTANT NOTICE DON'T IGNORE THIS OKAY?! ===>  
-<------------------ **LINUX SUPPORT ONLY** ------------------>  
-< This means Windows is not Supported, so don't ask~ :smile: >
-> **Document's Purpose:**
+> [!IMPORTANT]
+> 本指南仅适用于 **Linux**。Windows 的安装步骤不在本文范围内。
+>
+> 由 YunaMoeGame 提供中文说明。
 
-This purpose of this document is to make it very easy to get Optimized Servers ready for people interested in hosting their own servers for L4D2.  Most (if not all) server hosts will refuse to assist with the installation of 3rd party software so this document aims to help you do everything from start to finish without needing outside assistance.  
+> **文档用途**
+>
+> 本指南面向想自行搭建《求生之路 2》（L4D2）服务器的玩家，介绍如何从系统准备开始，安装并配置经过优化的游戏服。多数主机服务商不协助安装第三方软件，可以按本文步骤自行完成。
 
-> **Recommended Server Specifications:**
-* **OS:** Ubuntu
-* A Dedicated Server Space, do not use shared resources. (A proper VDS will work just fine)
-* 1 core per server, 1GB Memory per server
-  * Gameservers are usually hosted in a Shared Environment, thus not recommended. 
-* A modern CPU, if you're planning on increasing the tickrate I would aim for a solid 3GHz CPU at minimum.
-* DDoS Protection to absorb volume attacks and to filter out malicious traffic.
+> **推荐服务器配置**
 
-> **Solid Server Hosts (In My Experience):**
-* NFOServers (**for US**, mostly)
-* OVH (**for EU**, mostly)
+- **操作系统**：Ubuntu。
+- 使用有独享资源的专用服务器或 VDS。游戏服托管套餐通常使用共享资源，原作者不建议用于此场景。
+- 每个游戏服实例分配 1 个 CPU 核心和 1 GB 内存。
+- 选择较新的 CPU。如果计划提高 Tickrate（服务器每秒模拟次数），原作者建议 CPU 主频至少达到 3 GHz。
+- 具备 DDoS 防护，用于吸收大流量攻击并过滤恶意流量。
 
+> **原作者用过的主机服务商**
 
-- - - -
-# | **Dedicated Server: Fresh Start**
-> **Initial Server Install/Connection:**  
-> This part of the Project will focus on preparing your dedicated Server/VDS for L4D2.  
+- NFOServers（主要适用于美国）。
+- OVH（主要适用于欧洲）。
 
-Login to your webhosts admin panel and ensure you are using Ubuntu **20.04 or newer**.  You should have had an option to do this during the order process, but if not most hosts will have an intuitive admin panel to allow you to do this.  I used GCoreLabs to set up a server whilst writing this guide, and they have a 'reinstall' option under "[Management > Virtual Machines](https://imgur.com/A7kRTyO)".
+---
 
-For the next part, you will need to make use of an SSH Client such as [Putty](http://www.putty.org/).
+# | **专用服务器：从零安装**
 
-Once Putty is installed and launched, you only need to enter the IP address of your server into the Hostname field.  The port should default to 22 and the connection type to SSH which is correct.  Once you've input the IP address select 'open'.  If you get a security warning select yes.
+## 连接服务器并准备系统
 
-After this you should get a black screen which says "login as:".  You should enter the username provided by your hosting provider (likely 'root').  After this you'll be prompted for the password.  NB: With the username or password in your clipboard you can simply right click to paste it into putty.  The password will not display on screen but it will paste as long as it's in your clipboard.
+登录主机服务商的管理面板，确认已安装 Ubuntu **20.04 或更新版本**。通常下单时可以选择系统，也可以之后通过管理面板重装。原作者撰写指南时使用 GCoreLabs，其重装入口位于 [Management > Virtual Machines](https://imgur.com/A7kRTyO)。
 
-> **L4D2 Prerequisites:**  
-> Before you can install L4D2, there are a number of items you must install first.  Simply copy and paste each of these commands one by one into the putty terminal.  You won't get any feedback on the first command, but the next 4 will visibily install something, and potentially ask you give permission.  You just need to type 'y' and enter when prompted.
+接下来用 SSH 客户端连接服务器，例如 [PuTTY](http://www.putty.org/)：
 
-**dpkg --add-architecture i386 # enable multi-arch  
-apt-get update && apt-get upgrade  
-apt-get install libc6:i386 # install base 32bit libraries  
-apt-get install lib32z1  
-apt-get install screen**
+1. 在 `Host Name` 输入服务器 IP。端口默认是 `22`，连接类型选择 `SSH`，然后点击 `Open`。
+2. 首次连接如果弹出主机密钥提示，确认连接的是自己的服务器后再接受。
+3. 终端提示 `login as:` 时，输入服务商提供的用户名（通常是 `root`），再按提示输入密码。PuTTY 中可以右键粘贴，输入密码时终端不会显示字符。
 
-> **Creating a User to run the Servers on**  
-> You don't want to be running these services on root, do you?!  
-> We'll call the account Steam and allow it to run certain Root commands so that you won't have to log into Root all the time.  
-> After that, we'll login to the user. (when you enter the login comamnd it will ask you which user to log in to, simply log in with the new username (steam) and password you just created seconds ago).
+## 安装 L4D2 所需依赖
 
-**adduser steam**  
-**adduser steam sudo**  
-**login**
+在 SSH 终端按顺序执行以下命令。第一条通常没有输出，后续命令会显示更新或安装进度。如提示是否继续，输入 `y` 并回车。
 
-> **Installing Steam and L4D2 Files**  
-> We're no longer logged in to our Root user, we'll be logged in to our user "Steam".  
-> By entering these commands one by one in order you'll have all the required files for a L4D2 vanilla server installed in "**/home/steam/Steam/steamapps/common/l4d2**"
+```bash
+dpkg --add-architecture i386 # 启用 32 位软件包支持
+apt-get update && apt-get upgrade
+apt-get install libc6:i386 # 安装基础 32 位运行库
+apt-get install lib32z1
+apt-get install screen
+```
 
-**wget http://media.steampowered.com/installer/steamcmd_linux.tar.gz  
-tar -xvzf steamcmd_linux.tar.gz  
-./steamcmd.sh +force_install_dir ./Steam/steamapps/common/l4d2 +login anonymous +@sSteamCmdForcePlatformType windows +app_update 222860 validate +quit && \./steamcmd.sh +force_install_dir ./Steam/steamapps/common/l4d2 +login anonymous +@sSteamCmdForcePlatformType linux +app_update 222860 validate +quit**
+## 创建运行游戏服的用户
 
-> **Setup the Server Start/Restart/Stop Files**  
-> Next you'll need to download the srcds1 file provided within this directory.  You can [click here](https://github.com/SirPlease/L4D2-Competitive-Rework/blob/master/Dedicated%20Server%20Install%20Guide/srcds1), select raw, then right click and save.
-> I recommend having [Notepad++](https://notepad-plus-plus.org/download/v7.5.1.html) in order to make this as smooth as possible but the notepad within windows works fine.
+创建名为 `steam` 的普通用户，用它运行游戏服务。以下命令还会把该用户加入 `sudo` 组，便于执行需要管理员权限的操作。执行 `login` 后，按提示输入刚创建的用户名 `steam` 和密码。
 
-The srcds1 file provided has all the information you need inside it.  Realistically, if you are hosting one server and you have followed every step in this guide you will only need to change the IP address of your server from 1.3.3.7 to your actual IP.  After this save the file as srcds1.  If it saves as srcds1.txt you should rename it to remove the .txt extension.  
+```bash
+adduser steam
+adduser steam sudo
+login
+```
 
-When this file has been edited and correctly saved as srcds1, you need to put it into your **/etc/init.d** folder.  
+## 安装 SteamCMD 和 L4D2 服务端
 
-To do this you will need to use of an FTP Client such as [FileZilla](https://filezilla-project.org/).  
+登录 `steam` 用户后，依次执行下列命令。完成后，原版 L4D2 服务端文件位于 `/home/steam/Steam/steamapps/common/l4d2`。最后两条 SteamCMD 调用使用 `&&` 连接，第一次成功后才继续执行第二次。
 
-When Filezilla is installed, launch it and select the site manager option at the top left.  Select 'New Site' and give it a name.  Change the Protocol to 'SFTP' and leave the port blank. Enter the same username/password combination you used for Putty and click on 'Connect'.  If the server puts you in the 'root' folder by default, you can use the ".." at the top to go back and help you find the **/etc/init.d** folder.  Once you are in the **/etc/init.d** folder you just need to drag and drop the srcds1 from your computer into this directory on the server.
+```bash
+wget http://media.steampowered.com/installer/steamcmd_linux.tar.gz
+tar -xvzf steamcmd_linux.tar.gz
+./steamcmd.sh +force_install_dir ./Steam/steamapps/common/l4d2 +login anonymous +@sSteamCmdForcePlatformType windows +app_update 222860 validate +quit && \
+./steamcmd.sh +force_install_dir ./Steam/steamapps/common/l4d2 +login anonymous +@sSteamCmdForcePlatformType linux +app_update 222860 validate +quit
+```
 
-> **Install the addons/server configuration files**  
-> Before starting the server we can install the addons/cfg files and ensure they are configured correctly.  Keep filezilla handy as we will be making use of this again.
+## 配置启动、重启和停止脚本
 
-Go to the [Competitive Rework](https://github.com/SirPlease/L4D2-Competitive-Rework) github page.  Select the green 'code' option at the top right and choose the 'Download Zip' option from the dropdown.  Unzip the files to somewhere handy on your computer and open up the folder.  Edit 'myhost.txt' and 'mymotd.txt' to whatever you want to display to users who join your server.  Open the 'cfg' folder and rename 'server.cfg' to 'server1.cfg'.  We call it server1 as we already defined it as server1 in the srcds1 file.  Once the file is renamed open it up and edit the options in here as you please.  Everything should be clearly defined but you should probably only touch the hostname, password, and steamgroup options.  After this you can navigate to home/steam/Steam/steamapps/common/l4d2/left4dead2/ on your server through filezilla and upload all the files (including the ones we just edited) from the competitive rework download on top of what is currently there.  With everything uploaded we are now ready to start the server!
+打开本目录随附的 [srcds1](https://github.com/SirPlease/L4D2-Competitive-Rework/blob/master/Dedicated%20Server%20Install%20Guide/srcds1)，选择 `Raw` 后保存文件。可用 [Notepad++](https://notepad-plus-plus.org/download/v7.5.1.html) 或 Windows 记事本编辑。
 
-> **Starting, Restarting or Stopping your Servers**  
-> First we'll have to allow the system to actually run the files, which we'll do by entering the following command into the Terminal.  If you opt to run multiple servers (see the FAQ) you will need to run this command for each server.
+按本文路径安装单个游戏服时，通常只需把脚本中的示例 IP `1.3.3.7` 改成实际绑定的 IP。文件名保存为 `srcds1`。如果编辑器保存成了 `srcds1.txt`，请去掉 `.txt` 后缀。
 
-**sudo chmod +x /etc/init.d/srcds1**
+用 [FileZilla](https://filezilla-project.org/) 将脚本上传到服务器的 `/etc/init.d/`：
 
-> **All set!**  
->Now you can simply Start/Restart/Stop servers individually with simple commands.  
->Start your command with the file location and then the action.
+1. 打开左上角的「站点管理器」，新建站点并命名。
+2. 协议选择 `SFTP`，使用默认 SSH 端口时可将端口留空。填写和 PuTTY 一样的服务器地址及登录凭据，然后连接。
+3. 在远程目录中进入 `/etc/init.d/`。如果登录后停在 `/root`，可双击 `..` 返回上一级。把本地的 `srcds1` 拖到目标目录。
 
-Example: **/etc/init.d/srcds1 restart  
-/etc/init.d/srcds1 start  
-/etc/init.d/srcds1 stop**
+## 安装插件和服务器配置
 
->If you receive "-bash: /etc/init.d/srcds1: /bin/sh^M: bad interpreter: No such file or directory" error, it means you have dos line ending file
->You can use dos2unix command on srcds1 file, or use any other method to have this file in unix format
+1. 打开 [Competitive Rework](https://github.com/SirPlease/L4D2-Competitive-Rework) 项目页面，点绿色的 `Code` 按钮，选择 `Download ZIP`，下载后在本地解压。
+2. 按需编辑 `myhost.txt` 和 `mymotd.txt`，设置玩家进服看到的主机页面和每日消息。实际文件名以你在配置里的 `hostfile` 和 `motdfile` 为准。
+3. 将 `cfg/server.cfg` 改名为 `cfg/server1.cfg`，与示例启动脚本指定的配置名对应。先填写服名（`hostname`）、RCON 密码（`rcon_password`）和需要绑定的 Steam 组（`sv_steamgroup`），再按需调整其他设置。
+4. 在 FileZilla 中进入服务器的 `/home/steam/Steam/steamapps/common/l4d2/left4dead2/`，将解压后的插件包内容连同刚编辑的文件上传到该目录，保留原来的目录层级。
 
-- - - -
-# < 2 > | **F.A.Q.**
+## 启动、重启或停止服务器
 
-> **My VDS has multiple cores and lots of RAM, can I run multiple servers simultaneously?!**
+先给启动脚本添加执行权限。若运行多个实例，每个实例对应的脚本都要执行一次。
 
-Yes.  You just need to not lose the motivation to complete this FAQ.
+```bash
+sudo chmod +x /etc/init.d/srcds1
+```
 
-> **How do I get that super cool mix plugin the SirPlease servers have?!**
+使用时，在脚本路径后加上对应操作（`restart`：重启 | `start`：启动 | `stop`：停止）。
 
-You can't as he hasn't made it public.  You can use the one created by LuckyLock though which serves the same purpose with minor differences.  To install this you will need to download the [plugin file](https://github.com/LuckyServ/sourcemod-plugins/raw/master/compiled/l4d2_mix.smx).  Upload the file using filezilla to the addons/sourcemod/plugins/optional/ folder.  Open the cfg/cfgogl/zonemod/confogl_plugins.cfg file and add "sm plugins load optional/l4d2_mix.smx" to the bottom of the file without quotes.  Upload the confogl_plugins.cfg over the top of your current server file using filezilla and restart your server.
+```bash
+/etc/init.d/srcds1 restart
+/etc/init.d/srcds1 start
+/etc/init.d/srcds1 stop
+```
 
-> **Left 4 Dead 2 just had an update and I can't connect to my server anymore?!**
+> 如果看到 `-bash: /etc/init.d/srcds1: /bin/sh^M: bad interpreter: No such file or directory`，说明脚本使用了 Windows 的 CRLF 换行。用 `dos2unix` 转换，或在编辑器中改用 LF 换行后重新保存。
 
-You will need to update your server.  
-  
-./steamcmd.sh  
-force_install_dir ./Steam/steamapps/common/l4d2  
-login anonymous  
-app_update 222860 validate  
-quit  
+---
 
-> **I've installed the Tickrate Enabler and set my tickrate to 128 or higher, but on the net_graph the bottom value will still be 100!**
+# < 2 > | **常见问题**
 
-This is because it's a hardcoded limit in the client, but don't worry, it's only a visual thing.  
-The two middle values on net_graph show you what you're actually getting from the Server.
+## 我的 VDS 有多个核心和充足内存，可以同时开多个服吗？
 
-> **I've installed the Tickrate Enabler, but one or both the middle values aren't reaching the Tickrate set**.
+可以。同一台机器可以运行多个游戏服实例，每个实例使用各自的启动脚本。
 
-First, make sure that you've properly adjusted your rates in the server.cfg as well.  
-If everything is set correctly check if the "**sv**" (check the net_graph) isn't struggling to stay above the Tickrate's value, as this will decrease the amount of updates clients are getting from the Server.  
-Regarding updaterate, this will only be a client problem if the client has a laggy connection to the Server and is dropping packets.  
+## 如何使用 SirPlease 服务器上的 Mix 插件？
 
-The amount of commands a client can send to the Server is limited to the client framerate.  
-If you're only getting 60fps, you'll never have an actual cmdrate of above 60.
+原指南提到的 SirPlease 版本未公开。可以使用 LuckyLock 编写的版本，功能类似，细节略有不同。
+
+1. 下载 [l4d2_mix.smx](https://github.com/LuckyServ/sourcemod-plugins/raw/master/compiled/l4d2_mix.smx)，用 FileZilla 上传到 `addons/sourcemod/plugins/optional/`。
+2. 打开 `cfg/cfgogl/zonemod/confogl_plugins.cfg`，在文件末尾加入以下一行。
+
+```cfg
+sm plugins load optional/l4d2_mix.smx
+```
+
+3. 将修改后的 `confogl_plugins.cfg` 上传到对应位置，覆盖原文件，然后重启服务器。
+
+## L4D2 更新后连不上自己的服务器怎么办？
+
+通过 SteamCMD 更新并校验服务端。先在终端启动 SteamCMD：
+
+```bash
+./steamcmd.sh
+```
+
+再在 SteamCMD 提示符中依次输入：
+
+```text
+force_install_dir ./Steam/steamapps/common/l4d2
+login anonymous
+app_update 222860 validate
+quit
+```
+
+## 已安装 Tickrate Enabler，设成 128 tick 或更高后，为什么 `net_graph` 最下方还是 100？
+
+最下方的数值受客户端界面的显示上限影响。查看 `net_graph` 中间的两个数值，可以了解实际收发速率。
+
+## 已安装 Tickrate Enabler，为什么 `net_graph` 中间的数值达不到设定的 Tickrate？
+
+先检查 `server.cfg` 中的网络速率设置是否与目标 Tickrate 匹配。配置正确后，再看 `net_graph` 的 **`sv`** 值。若服务器帧率维持不住目标速率，客户端实际收到的更新也会减少。客户端到服务器的连接不稳、发生丢包时，也可能收不到足量的更新。
+
+客户端实际发送命令的频率受本地帧率限制。如果客户端只有 60 FPS，实际 `cmdrate` 就不会超过 60。

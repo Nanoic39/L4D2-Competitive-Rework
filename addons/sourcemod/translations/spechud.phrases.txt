@@ -3,32 +3,38 @@
 	"on"
 	{
 		"en"		"{blue}on{default}"
+		"chi"		"{blue}开启{default}"
 	}
 	
 	"off"
 	{
 		"en"		"{red}off{default}"
+		"chi"		"{blue}关闭{default}"
 	}
 	
 	"Notify_SpechudState"
 	{
 		"#format"	"{1:t}"
 		"en"		"<{olive}HUD{default}> Spectator HUD is now {1}"
+		"chi"		"<{olive}HUD{default}> 旁观 HUD 现在已 {1}"
 	}
 	
 	"Notify_TankhudState"
 	{
 		"#format"	"{1:t}"
 		"en"		"<{olive}HUD{default}> Tank HUD is now {1}"
+		"chi"		"<{olive}HUD{default}> Tank HUD 现在已 {1}"
 	}
 	
 	"Notify_SpechudUsage"
 	{
 		"en"		"<{olive}HUD{default}> Type {green}!spechud{default} into chat to toggle the {blue}Spectator HUD"
+		"chi"		"<{olive}HUD{default}> 在聊天框中输入 {green}!spechud{default} 即可切换 {blue}Spectator HUD{default} 的开关"
 	}
 	
 	"Notify_TankhudUsage"
 	{
 		"en"		"<{olive}HUD{default}> Type {green}!tankhud{default} into chat to toggle the {red}Tank HUD"
+		"chi"		"<{olive}HUD{default}> 在聊天框中输入 {green}!tankhud{default} 即可切换 {blue}Tank HUD{default} 的开关"
 	}
 }
