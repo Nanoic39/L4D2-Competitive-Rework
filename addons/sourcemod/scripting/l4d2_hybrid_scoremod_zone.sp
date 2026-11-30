@@ -73,11 +73,11 @@ public APLRes:AskPluginLoad2(Handle:plugin, bool:late, String:error[], errMax)
 
 public OnPluginStart()
 {
-	hCvarBonusPerSurvivorMultiplier = CreateConVar("sm2_bonus_per_survivor_multiplier", "0.5", "Total Survivor Bonus = this * Number of Survivors * Map Distance");
-	hCvarPermanentHealthProportion = CreateConVar("sm2_permament_health_proportion", "0.75", "Permanent Health Bonus = this * Map Bonus; rest goes for Temporary Health Bonus");
-	hCvarPillsHpFactor = CreateConVar("sm2_pills_hp_factor", "6.0", "Unused pills HP worth = map bonus HP value / this");
-	hCvarPillsMaxBonus = CreateConVar("sm2_pills_max_bonus", "30", "Unused pills cannot be worth more than this");
-	// hCvarTiebreakerBonus = CreateConVar("sm2_tiebreaker_bonus", "25", "Tiebreaker for those cases when both teams make saferoom with no bonus");
+	hCvarBonusPerSurvivorMultiplier = CreateConVar("sm2_bonus_per_survivor_multiplier", "0.5", "生还奖励分总分 = 此数值 * 幸存者人数 * 地图距离");
+	hCvarPermanentHealthProportion = CreateConVar("sm2_permament_health_proportion", "0.75", "血分加成总分 = 此数值 × 地图加成；其余部分计入伤害分加成");
+	hCvarPillsHpFactor = CreateConVar("sm2_pills_hp_factor", "6.0", "药分 = 血分总分 / 此值");
+	hCvarPillsMaxBonus = CreateConVar("sm2_pills_max_bonus", "30", "未使用的药分不可能超过这个数");
+	// hCvarTiebreakerBonus = CreateConVar("sm2_tiebreaker_bonus", "25", "当两支队伍均在无奖励加成的情况下抵达安全屋时，用于决胜的判定机制（未启用）");
 	
 	hCvarValveSurvivalBonus = FindConVar("vs_survival_bonus");
 	hCvarValveTieBreaker = FindConVar("vs_tiebreak_bonus");
@@ -128,12 +128,12 @@ public OnConfigsExecuted()
 	fMapBonus = iMapDistance * (GetConVarFloat(hCvarBonusPerSurvivorMultiplier) * iTeamSize);
 	fMapHealthBonus = fMapBonus * fPermHealthProportion;
 	fMapDamageBonus = fMapBonus * fTempHealthProportion;
-	fMapTempHealthBonus = iTeamSize * 100/* HP */ / fPermHealthProportion * fTempHealthProportion;
+	fMapTempHealthBonus = iTeamSize * 100/* (HP) */ / fPermHealthProportion * fTempHealthProportion;
 	fPermHpWorth = fMapBonus / iTeamSize / 100 * fPermHealthProportion;
 	fTempHpWorth = fMapBonus * fTempHealthProportion / fMapTempHealthBonus; // this should be almost equal to the perm hp worth, but for accuracy we'll keep it separate
 	iPillWorth = L4D2Util_Clamp(RoundToNearest(50 * (fPermHpWorth / GetConVarFloat(hCvarPillsHpFactor)) / 5) * 5, 5, GetConVarInt(hCvarPillsMaxBonus)); // make it pretty
 #if SM2_DEBUG
-	PrintToChatAll("\x01Map health bonus: \x05%.1f\x01, temp health bonus: \x05%.1f\x01, perm hp worth: \x03%.1f\x01, temp hp worth: \x03%.1f\x01, pill worth: \x03%i\x01", fMapBonus, fMapTempHealthBonus, fPermHpWorth, fTempHpWorth, iPillWorth);
+	PrintToChatAll("\x01实血奖励分上限: \x05%.1f\x01, 虚血奖励分上限: \x05%.1f\x01, 每点实血分值: \x03%.1f\x01, 每点虚血分值: \x03%.1f\x01, 每瓶药分值: \x03%i\x01", fMapBonus, fMapTempHealthBonus, fPermHpWorth, fTempHpWorth, iPillWorth);
 #endif
 }
 
@@ -222,24 +222,27 @@ Action:CmdBonus(client, args)
 	{
 		if (InSecondHalfOfRound())
 		{
-			PrintToChat(client, "%s\x01R\x04#1\x01 Bonus: \x05%d\x01/\x05%d\x01 <\x03%.1f%%\x01> [%s]", PLUGIN_TAG, RoundToFloor(fSurvivorBonus[0]), RoundToFloor(fMapBonus + fMaxPillsBonus), CalculateBonusPercent(fSurvivorBonus[0]), sSurvivorState[0]);
+			PrintToChat(client, "%s\x01R\x04#1\x01 奖励分: \x05%d\x01/\x05%d\x01 <\x03%.1f%%\x01> [%s]", PLUGIN_TAG, RoundToFloor(fSurvivorBonus[0]), RoundToFloor(fMapBonus + fMaxPillsBonus), CalculateBonusPercent(fSurvivorBonus[0]), sSurvivorState[0]);
 		}
-		PrintToChat(client, "%s\x01R\x04#%i\x01 Bonus: \x05%d\x01 <\x03%.1f%%\x01> [HB: \x05%d\x01 <\x03%.1f%%\x01> | DB: \x05%d\x01 <\x03%.1f%%\x01> | Pills: \x05%d\x01 <\x03%.1f%%\x01>]", PLUGIN_TAG, InSecondHalfOfRound() + 1, RoundToFloor(fHealthBonus + fDamageBonus + fPillsBonus), CalculateBonusPercent(fHealthBonus + fDamageBonus + fPillsBonus, fMapHealthBonus + fMapDamageBonus + fMaxPillsBonus), RoundToFloor(fHealthBonus), CalculateBonusPercent(fHealthBonus, fMapHealthBonus), RoundToFloor(fDamageBonus), CalculateBonusPercent(fDamageBonus, fMapDamageBonus), RoundToFloor(fPillsBonus), CalculateBonusPercent(fPillsBonus, fMaxPillsBonus));
+		PrintToChat(client, "%s\x01回合\x04#%i\x01 奖励分: \x05%d\x01 <\x03%.1f%%\x01> [血分(HB): \x05%d\x01 <\x03%.1f%%\x01> | 伤害分(DB): \x05%d\x01 <\x03%.1f%%\x01> | 药分(PB): \x05%d\x01 <\x03%.1f%%\x01>]", PLUGIN_TAG, InSecondHalfOfRound() + 1, RoundToFloor(fHealthBonus + fDamageBonus + fPillsBonus), CalculateBonusPercent(fHealthBonus + fDamageBonus + fPillsBonus, fMapHealthBonus + fMapDamageBonus + fMaxPillsBonus), RoundToFloor(fHealthBonus), CalculateBonusPercent(fHealthBonus, fMapHealthBonus), RoundToFloor(fDamageBonus), CalculateBonusPercent(fDamageBonus, fMapDamageBonus), RoundToFloor(fPillsBonus), CalculateBonusPercent(fPillsBonus, fMaxPillsBonus));
 		// R#1 Bonus: 556 <69.5%> [HB: 439 <73.1%> | DB: 117 <58.5%> | Pills: 90 <75.0%>]
+		// 回合#1 奖励分: 556 <69.5%> [血分(HB): 439 <73.1%> | 伤害分(DB): 117 <58.5%> | 药分(PB): 90 <75.0%>]
 	}
 	else if (StrEqual(sCmdType, "lite"))
 	{
-		PrintToChat(client, "%s\x01R\x04#%i\x01 Bonus: \x05%d\x01 <\x03%.1f%%\x01>", PLUGIN_TAG, InSecondHalfOfRound() + 1, RoundToFloor(fHealthBonus + fDamageBonus + fPillsBonus), CalculateBonusPercent(fHealthBonus + fDamageBonus + fPillsBonus, fMapHealthBonus + fMapDamageBonus + fMaxPillsBonus));
+		PrintToChat(client, "%s\x01回合\x04#%i\x01 奖励分: \x05%d\x01 <\x03%.1f%%\x01>", PLUGIN_TAG, InSecondHalfOfRound() + 1, RoundToFloor(fHealthBonus + fDamageBonus + fPillsBonus), CalculateBonusPercent(fHealthBonus + fDamageBonus + fPillsBonus, fMapHealthBonus + fMapDamageBonus + fMaxPillsBonus));
 		// R#1 Bonus: 556 <69.5%>
+		// 回合#1 奖励分：556 <69.5%>
 	}
 	else
 	{
 		if (InSecondHalfOfRound())
 		{
-			PrintToChat(client, "%s\x01R\x04#1\x01 Bonus: \x05%d\x01 <\x03%.1f%%\x01>", PLUGIN_TAG, RoundToFloor(fSurvivorBonus[0]), CalculateBonusPercent(fSurvivorBonus[0]));
+			PrintToChat(client, "%s\x01回合\x04#1\x01 奖励分: \x05%d\x01 <\x03%.1f%%\x01>", PLUGIN_TAG, RoundToFloor(fSurvivorBonus[0]), CalculateBonusPercent(fSurvivorBonus[0]));
 		}
-		PrintToChat(client, "%s\x01R\x04#%i\x01 Bonus: \x05%d\x01 <\x03%.1f%%\x01> [HB: \x03%.0f%%\x01 | DB: \x03%.0f%%\x01 | Pills: \x03%.0f%%\x01]", PLUGIN_TAG, InSecondHalfOfRound() + 1, RoundToFloor(fHealthBonus + fDamageBonus + fPillsBonus), CalculateBonusPercent(fHealthBonus + fDamageBonus + fPillsBonus, fMapHealthBonus + fMapDamageBonus + fMaxPillsBonus), CalculateBonusPercent(fHealthBonus, fMapHealthBonus), CalculateBonusPercent(fDamageBonus, fMapDamageBonus), CalculateBonusPercent(fPillsBonus, fMaxPillsBonus));
+		PrintToChat(client, "%s\x01R\x04#%i\x01 奖励分: \x05%d\x01 <\x03%.1f%%\x01> [血分(HB): \x03%.0f%%\x01 | 伤害分(DB): \x03%.0f%%\x01 | 药分(PB): \x03%.0f%%\x01]", PLUGIN_TAG, InSecondHalfOfRound() + 1, RoundToFloor(fHealthBonus + fDamageBonus + fPillsBonus), CalculateBonusPercent(fHealthBonus + fDamageBonus + fPillsBonus, fMapHealthBonus + fMapDamageBonus + fMaxPillsBonus), CalculateBonusPercent(fHealthBonus, fMapHealthBonus), CalculateBonusPercent(fDamageBonus, fMapDamageBonus), CalculateBonusPercent(fPillsBonus, fMaxPillsBonus));
 		// R#1 Bonus: 556 <69.5%> [HB: 73% | DB: 58% | Pills: 75%]
+		// 回合#1 奖励分：556 <69.5%> [血分(HB): 73% | 伤害分(DB): 58% | 药分(PB): 75%]
 	}
 	return Plugin_Handled;
 }
@@ -254,23 +257,23 @@ Action:CmdMapInfo(client, args)
 
 	if (!client)
 	{
-		PrintToServer("[Hybrid Bonus :: %iv%i] Map Info", iTeamSize, iTeamSize);
-		PrintToServer("Distance: %d", iMapDistance);
-		PrintToServer("Total Bonus: %d <100.0%%>", RoundToFloor(fTotalBonus));
-		PrintToServer("Health Bonus: %d <%.1f%%>", RoundToFloor(fMapHealthBonus), CalculateBonusPercent(fMapHealthBonus, fTotalBonus));
-		PrintToServer("Damage Bonus: %d <%.1f%%>", RoundToFloor(fMapDamageBonus), CalculateBonusPercent(fMapDamageBonus, fTotalBonus));
-		PrintToServer("Pills Bonus: %d(max %d) <%.1f%%>", iPillWorth, RoundToFloor(fMaxPillsBonus), CalculateBonusPercent(fMaxPillsBonus, fTotalBonus));
-		PrintToServer("Tiebreaker: %d", iPillWorth);
+		PrintToServer("[混合奖励 :: %iv%i] 地图信息", iTeamSize, iTeamSize);
+		PrintToServer("路程分(Distance): %d", iMapDistance);
+		PrintToServer("奖励分总分(Total Bonus): %d <100.0%%>", RoundToFloor(fTotalBonus));
+		PrintToServer("血分(Health Bonus): %d <%.1f%%>", RoundToFloor(fMapHealthBonus), CalculateBonusPercent(fMapHealthBonus, fTotalBonus));
+		PrintToServer("伤害分(Damage Bonus): %d <%.1f%%>", RoundToFloor(fMapDamageBonus), CalculateBonusPercent(fMapDamageBonus, fTotalBonus));
+		PrintToServer("药分(Pills Bonus): %d(最高 %d) <%.1f%%>", iPillWorth, RoundToFloor(fMaxPillsBonus), CalculateBonusPercent(fMaxPillsBonus, fTotalBonus));
+		PrintToServer("决胜分数(Tiebreaker): %d", iPillWorth);
 		return Plugin_Handled;
 	}
 
-	PrintToChat(client, "\x01[\x04Hybrid Bonus\x01 :: \x03%iv%i\x01] Map Info", iTeamSize, iTeamSize);
-	PrintToChat(client, "\x01Distance: \x05%d\x01", iMapDistance);
-	PrintToChat(client, "\x01Total Bonus: \x05%d\x01 <\x03100.0%%\x01>", RoundToFloor(fTotalBonus));
-	PrintToChat(client, "\x01Health Bonus: \x05%d\x01 <\x03%.1f%%\x01>", RoundToFloor(fMapHealthBonus), CalculateBonusPercent(fMapHealthBonus, fTotalBonus));
-	PrintToChat(client, "\x01Damage Bonus: \x05%d\x01 <\x03%.1f%%\x01>", RoundToFloor(fMapDamageBonus), CalculateBonusPercent(fMapDamageBonus, fTotalBonus));
-	PrintToChat(client, "\x01Pills Bonus: \x05%d\x01(max \x05%d\x01) <\x03%.1f%%\x01>", iPillWorth, RoundToFloor(fMaxPillsBonus), CalculateBonusPercent(fMaxPillsBonus, fTotalBonus));
-	PrintToChat(client, "\x01Tiebreaker: \x05%d\x01", iPillWorth);
+	PrintToChat(client, "\x01[\x04混合奖励\x01 :: \x03%iv%i\x01] 地图信息", iTeamSize, iTeamSize);
+	PrintToChat(client, "\x01路程分(Distance): \x05%d\x01", iMapDistance);
+	PrintToChat(client, "\x01奖励分总分(Total Bonus): \x05%d\x01 <\x03100.0%%\x01>", RoundToFloor(fTotalBonus));
+	PrintToChat(client, "\x01血分(Health Bonus): \x05%d\x01 <\x03%.1f%%\x01>", RoundToFloor(fMapHealthBonus), CalculateBonusPercent(fMapHealthBonus, fTotalBonus));
+	PrintToChat(client, "\x01伤害分(Damage Bonus): \x05%d\x01 <\x03%.1f%%\x01>", RoundToFloor(fMapDamageBonus), CalculateBonusPercent(fMapDamageBonus, fTotalBonus));
+	PrintToChat(client, "\x01药分(Pills Bonus): \x05%d\x01(最高 \x05%d\x01) <\x03%.1f%%\x01>", iPillWorth, RoundToFloor(fMaxPillsBonus), CalculateBonusPercent(fMaxPillsBonus, fTotalBonus));
+	PrintToChat(client, "\x01决胜分数(Tiebreaker): \x05%d\x01", iPillWorth);
 	// [ScoreMod 2 :: 4v4] Map Info
 	// Distance: 400
 	// Bonus: 920 <100.0%>
@@ -278,6 +281,13 @@ Action:CmdMapInfo(client, args)
 	// Damage Bonus: 200 <21.7%>
 	// Pills Bonus: 30(max 120) <13.1%>
 	// Tiebreaker: 30
+	// [混合奖励 :: 4v4] 地图信息
+	// 路程分(Distance): 400
+	// 奖励分总分(Total Bonus): 920 <100.0%>
+	// 血分(Health Bonus): 600 <65.2%>
+	// 伤害分(Damage Bonus): 200 <21.7%>
+	// 药分(Pills Bonus): 30(最高 120) <13.1%>
+	// 决胜分数(Tiebreaker): 30
 	return Plugin_Handled;
 }
 
@@ -286,7 +296,8 @@ Action:OnTakeDamage(victim, &attacker, &inflictor, &Float:damage, &damagetype)
 	if (!IsSurvivor(victim) || IsPlayerIncap(victim)) return Plugin_Continue;
 
 #if SM2_DEBUG
-	if (GetSurvivorTemporaryHealth(victim) > 0) PrintToChatAll("\x04%N\x01 has \x05%d\x01 temp HP now(damage: \x03%.1f\x01)", victim, GetSurvivorTemporaryHealth(victim), damage);
+	if (GetSurvivorTemporaryHealth(victim) > 0) PrintToChatAll("\x04%N\x01 当前剩余 \x05%d\x01 虚血(受到伤害: \x03%.1f\x01)", victim, GetSurvivorTemporaryHealth(victim), damage);
+	// PlayerName 当前剩余 42 虚血 (受到伤害: 15.0)
 #endif
 	iTempHealth[victim] = GetSurvivorTemporaryHealth(victim);
 	
@@ -319,7 +330,8 @@ void OnPlayerDeath(Event hEvent, const char[] sEventName, bool bDontBroadcast)
 		iLostTempHealth[InSecondHalfOfRound()] += penalty;
 		
 		#if SM2_DEBUG
-			PrintToChatAll("\x04[\x01Valid Death\x04] \x03%N \x01had \x03%i \x01incaps and the total penalty is now \x03%i", victim, incaps, penalty);
+			PrintToChatAll("\x04[\x01死亡\x04] \x03%N \ 累计倒地 \x03%i \x01次，奖励分总分扣除 \x03%i", victim, incaps, penalty);
+			// [死亡] PlayerName 累计倒地 2 次，奖励分总分扣除 50
 		#endif
 	}
 }
@@ -367,6 +379,11 @@ Action:OnPlayerHurt(Handle:event, const String:name[], bool:dontBroadcast)
 	// Player can't be Incapped.
 	// Damage has to be from manipulated Shotgun FF. (Plasma)
 	// Damage has to be higher than the Survivor's permanent health.
+	// 受害者必须是幸存者。
+	// 攻击者必须是幸存者。
+	// 玩家不能处于倒地（濒死）状态。
+	// 伤害必须源自经由特殊手段操控的霰弹枪友军伤害（等离子伤害）。
+	// 伤害值必须高于该幸存者的实血
 	if (!IsSurvivor(victim) || !IsSurvivor(attacker) || IsPlayerIncap(victim) || damagetype != DMG_PLASMA || fFakeDamage < GetSurvivorPermanentHealth(victim)) return Plugin_Continue;
 
 	iTempHealth[victim] = GetSurvivorTemporaryHealth(victim);
@@ -383,7 +400,8 @@ void OnTakeDamagePost(victim, attacker, inflictor, Float:damage, damagetype)
 	if (!IsSurvivor(victim)) return;
 		
 #if SM2_DEBUG
-	PrintToChatAll("\x03%N\x01\x05 lost %i\x01 temp HP after being attacked(arg damage: \x03%.1f\x01)", victim, iTempHealth[victim] - (IsPlayerAlive(victim) ? GetSurvivorTemporaryHealth(victim) : 0), damage);
+	PrintToChatAll("\x03%N\x01\x05 受到攻击后损失了 %i\x01 点虚血 (判定伤害: \x03%.1f\x01)", victim, iTempHealth[victim] - (IsPlayerAlive(victim) ? GetSurvivorTemporaryHealth(victim) : 0), damage);
+	// PlayerName 受到攻击后损失了 18 点虚血 (判定伤害: 20.0)
 #endif
 	if (!IsPlayerAlive(victim) || (IsPlayerIncap(victim) && !IsPlayerLedged(victim)))
 	{
@@ -409,7 +427,9 @@ public L4D2_ADM_OnTemporaryHealthSubtracted(client, oldHealth, newHealth)
 public Action:L4D2_OnEndVersusModeRound(bool:countSurvivors)
 {
 #if SM2_DEBUG
-	PrintToChatAll("CDirector::OnEndVersusModeRound() called. InSecondHalfOfRound(): %d, countSurvivors: %d", InSecondHalfOfRound(), countSurvivors);
+	PrintToChatAll("[调试] 对抗回合结束函数已触发 | 是否下半场（InSecondHalfOfRound()）: %d, 存活生还者人数（countSurvivors）: %d", InSecondHalfOfRound(), countSurvivors);
+	// [调试] 对抗回合结束函数已触发 | 是否下半场: %d, 存活生还者人数: %d
+	// InSecondHalfOfRound()：输出 0 代表当前是上半回合，输出 1 代表当前是下半回合
 #endif
 	if (bRoundOver)
 		return Plugin_Continue;
@@ -424,14 +444,16 @@ public Action:L4D2_OnEndVersusModeRound(bool:countSurvivors)
 		fSurvivorBonus[team] = float(GetConVarInt(hCvarValveSurvivalBonus) * iSurvivalMultiplier);    // workaround for the discrepancy caused by RoundToFloor()
 		FormatEx(sSurvivorState[team], 32, "%s%i\x01/\x05%i\x01", (iSurvivalMultiplier == iTeamSize ? "\x05" : "\x04"), iSurvivalMultiplier, iTeamSize);
 	#if SM2_DEBUG
-		PrintToChatAll("\x01Survival bonus cvar updated. Value: \x05%i\x01 [multiplier: \x05%i\x01]", GetConVarInt(hCvarValveSurvivalBonus), iSurvivalMultiplier);
+		PrintToChatAll("\x01生还者奖励分参数已更新。单人分值: \x05%i\x01 [乘数: \x05%i\x01]", GetConVarInt(hCvarValveSurvivalBonus), iSurvivalMultiplier);
+		// 生还者奖励分参数已更新。单人分值: 150 [乘数: 4]
 	#endif
 	}
 	else
 	{
 		fSurvivorBonus[team] = 0.0;
 		SetConVarInt(hCvarValveSurvivalBonus, 0);
-		FormatEx(sSurvivorState[team], 32, "\x04%s\x01", (iSurvivalMultiplier == 0 ? "wiped out" : "bonus depleted"));
+		// FormatEx(sSurvivorState[team], 32, "\x04%s\x01", (iSurvivalMultiplier == 0 ? "wiped out" : "bonus depleted"));
+		FormatEx(sSurvivorState[team], 32, "\x04%s\x01", (iSurvivalMultiplier == 0 ? "团灭" : "奖励分耗尽"));
 		bTiebreakerEligibility[team] = (iSurvivalMultiplier == iTeamSize);
 	}
 
@@ -459,16 +481,17 @@ Action:PrintRoundEndStats(Handle:timer)
 {
 	for (new i = 0; i <= InSecondHalfOfRound(); i++)
 	{
-		PrintToChatAll("%s\x01Round \x04%i\x01 Bonus: \x05%d\x01/\x05%d\x01 <\x03%.1f%%\x01> [%s]", PLUGIN_TAG, (i + 1), RoundToFloor(fSurvivorBonus[i]), RoundToFloor(fMapBonus + float(iPillWorth * iTeamSize)), CalculateBonusPercent(fSurvivorBonus[i]), sSurvivorState[i]);
+		PrintToChatAll("%s\x01回合 \x04%i\x01 奖励分: \x05%d\x01/\x05%d\x01 <\x03%.1f%%\x01> [%s]", PLUGIN_TAG, (i + 1), RoundToFloor(fSurvivorBonus[i]), RoundToFloor(fMapBonus + float(iPillWorth * iTeamSize)), CalculateBonusPercent(fSurvivorBonus[i]), sSurvivorState[i]);
 		// [EQSM :: Round 1] Bonus: 487/1200 <42.7%> [3/4]
+		// [EQSM :: 回合 1] 奖励分: 487/1200 <42.7%> [3/4]
 	}
 	
 	if (InSecondHalfOfRound() && bTiebreakerEligibility[0] && bTiebreakerEligibility[1])
 	{
-		PrintToChatAll("%s\x03TIEBREAKER\x01: Team \x04%#1\x01 - \x05%i\x01, Team \x04%#2\x01 - \x05%i\x01", PLUGIN_TAG, iSiDamage[0], iSiDamage[1]);
+		PrintToChatAll("%s\x03平局决胜 (特感总伤害)\x01: 队伍 \x04#1\x01 - \x05%i\x01, 队伍 \x04%#2\x01 - \x05%i\x01", PLUGIN_TAG, iSiDamage[0], iSiDamage[1]);
 		if (iSiDamage[0] == iSiDamage[1])
 		{
-			PrintToChatAll("%s\x05Teams have performed absolutely equal! Impossible to decide a clear round winner", PLUGIN_TAG);
+			PrintToChatAll("%s\x05两队表现完全一样，本轮无法选出明显胜者", PLUGIN_TAG);
 		}
 	}
 
@@ -490,7 +513,8 @@ Float:GetSurvivorHealthBonus()
 				survivalMultiplier++;
 				fHealthBonus += GetSurvivorPermanentHealth(i) * fPermHpWorth;
 			#if SM2_DEBUG
-				PrintToChatAll("\x01Adding \x05%N's\x01 perm hp bonus contribution: \x05%d\x01 perm HP -> \x03%.1f\x01 bonus; new total: \x05%.1f\x01", i, GetSurvivorPermanentHealth(i), GetSurvivorPermanentHealth(i) * fPermHpWorth, fHealthBonus);
+				PrintToChatAll("\x01计入 \x05%N\x01 的实血奖励分: \x05%d\x01 点实血 -> \x03%.1f\x01 分; 当前总实血: \x05%.1f\x01 分", i, GetSurvivorPermanentHealth(i), GetSurvivorPermanentHealth(i) * fPermHpWorth, fHealthBonus);
+				// 计入 PlayerName 的实血奖励分: 80 点实血 -> 120.0 分; 当前总实血: 360.0 分
 			#endif
 			}
 		}
@@ -503,7 +527,8 @@ Float:GetSurvivorDamageBonus()
 	new survivalMultiplier = GetAliveSurvivorCount();
 	new Float:fDamageBonus = (fMapTempHealthBonus - float(iLostTempHealth[InSecondHalfOfRound()])) * fTempHpWorth / iTeamSize * survivalMultiplier;
 #if SM2_DEBUG
-	PrintToChatAll("\x01Adding temp hp bonus: \x05%.1f\x01 (eligible survivors: \x05%d\x01)", fDamageBonus, survivalMultiplier);
+	PrintToChatAll("\x01计入虚血奖励分: \x05%.1f\x01 分 (有效生还者人数: \x05%d\x01)", fDamageBonus, survivalMultiplier);
+	// 计入虚血奖励分: 145.5 分 (有效生还者人数: 4)
 #endif
 	return (fDamageBonus > 0.0 && survivalMultiplier > 0) ? fDamageBonus : 0.0;
 }
@@ -521,7 +546,8 @@ Float:GetSurvivorPillBonus()
 			{
 				pillsBonus += iPillWorth;
 			#if SM2_DEBUG
-				PrintToChatAll("\x01Adding \x05%N's\x01 pills contribution, total bonus: \x05%d\x01 pts", i, pillsBonus);
+				PrintToChatAll("\x01计入 \x05%N\x01 的药品奖励分, 当前总药分: \x05%d\x01 分", i, pillsBonus);
+				// 计入 PlayerName 的药品奖励分，当前总药分: 75 分
 			#endif
 			}
 		}
@@ -605,10 +631,10 @@ GetSurvivorTemporaryHealth(client)
 
 GetSurvivorPermanentHealth(client)
 {
-	// Survivors always have minimum 1 permanent hp
-	// so that they don't faint in place just like that when all temp hp run out
-	// We'll use a workaround for the sake of fair calculations
-	// Edit 2: "Incapped HP" are stored in m_iHealth too; we heard you like workarounds, dawg, so we've added a workaround in a workaround
+	// 幸存者始终至少拥有 1 点永久生命值
+	// 这样当所有临时生命值耗尽时，他们就不会直接瘫倒在原地
+	// 为了确保计算公平，我们采用了一种变通方案
+	// 编辑 2：“倒地状态下的生命值”也存储在 m_iHealth 中
 	return GetEntProp(client, Prop_Send, "m_currentReviveCount") > 0 ? 0 : (GetEntProp(client, Prop_Send, "m_iHealth") > 0 ? GetEntProp(client, Prop_Send, "m_iHealth") : 0);
 }
 
