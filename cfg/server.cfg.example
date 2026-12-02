@@ -129,3 +129,5 @@ sm_cvar sv_max_queries_sec 10           // 每秒允许的查询总数（每个�
 sm_cvar sv_max_queries_window 10        // 查询窗口期（秒），在此时间内若超过 sv_max_queries_sec 的限制，则会触发限制措施
 
 // YunaMoeGame自定义配置
+// -----------------------------------------------------------------------
+sm_forcematch zonemod       // 启动时启用 ZoneMod 插件
